@@ -28,7 +28,7 @@ const hasFilter = computed(() => {
     return Boolean(props.modelValue?.trim?.());
 });
 
-const searchKey = ref<string>(props.modelValue);
+const searchKey = ref<string>(props.modelValue ?? '');
 
 let stopWatch: WatchHandle | null = null
 
@@ -61,7 +61,7 @@ const onShow = () => {
 }
 const onHide = () => {
     doWatch();
-    searchKey.value = props.modelValue;
+    searchKey.value = props.modelValue ?? '';
 }
 
 onMounted(() => {
