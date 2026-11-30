@@ -7,7 +7,7 @@ import editCustomer from './editCustomer.vue';
 import TheaderInputFilter from '@/tables/TheaderInputFilter.vue';
 import TheaderSelectFilter from '@/tables/TheaderSelectFilter.vue';
 import { Search, Refresh } from '@element-plus/icons-vue'
-import { usePagination } from '@/hooks/common';
+import { usePagination, loadingRef } from '@/hooks/common';
 
 defineOptions({
   name: 'CustomerTable',
@@ -42,6 +42,7 @@ const getParams = () => {
 // 获取表格数据
 function getData() {
   const params = getParams();
+  loadingRef.value = true;
   fetchCustomerData(params).then((res) => {
     const list = res?.list || [];
     list.splice(rowIndexValue, 0, {
@@ -57,7 +58,9 @@ function getData() {
     });
     tableData.value = list;
     total.value = res?.pageTotal ?? 0;
-  });
+  }).finally(() => {
+    loadingRef.value = false;
+  })
 }
 
 // 重置操作
@@ -230,8 +233,8 @@ onMounted(getData);
         </el-form>
       </div>
       <div class="el-table-container">
-        <el-table :row-class-name="rowClassName" ref="customerTable" table-layout="auto" :data="tableData" border
-          class="table" :span-method="spanMethod" header-cell-class-name="table-header">
+        <el-table v-loading="loadingRef" :row-class-name="rowClassName" ref="customerTable" table-layout="auto"
+          :data="tableData" border class="table" :span-method="spanMethod" header-cell-class-name="table-header">
           <el-table-column prop="customerId" label="客户编号" label-class-name="label-nowrap" align="center" />
           <el-table-column prop="fullName" label="客户代表">
             <template #header="data">

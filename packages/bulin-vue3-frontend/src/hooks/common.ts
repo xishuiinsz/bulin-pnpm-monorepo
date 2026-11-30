@@ -1,4 +1,4 @@
-import { onUnmounted, reactive, ref } from "vue";
+import { customRef, onUnmounted, reactive, ref } from "vue";
 export const pageSizes = [10, 20, 50, 100];
 export const defaultPagination = {
   pageIndex: 1,
@@ -8,7 +8,7 @@ export const defaultPagination = {
 export const usePagination = (
   data = {
     ...defaultPagination,
-    handleSearch: () => {},
+    handleSearch: () => { },
   },
 ) => {
   const paginationState = reactive({
@@ -87,3 +87,22 @@ export const useLinkUpSearch = () => {
 
   return linkUpSearch;
 };
+
+export const loadingRef = customRef((track, trigger) => {
+  let loadingCount = 0;
+  return {
+    get() {
+      track()
+      return loadingCount > 0
+    },
+    set(value) {
+      trigger()
+      if (value) {
+        loadingCount = loadingCount + 1
+      } else {
+        loadingCount = loadingCount - 1
+      }
+      loadingCount = Math.max(0, loadingCount)
+    }
+  }
+})
