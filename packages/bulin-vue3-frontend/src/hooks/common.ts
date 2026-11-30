@@ -1,4 +1,6 @@
+import { inValidNumber } from "@/utils/const";
 import { customRef, onUnmounted, reactive, ref } from "vue";
+
 export const pageSizes = [10, 20, 50, 100];
 export const defaultPagination = {
   pageIndex: 1,
@@ -106,3 +108,37 @@ export const loadingRef = customRef((track, trigger) => {
     }
   }
 })
+
+export const useTableSort = <T extends Record<string, unknown>>(list: T[]) => {
+  let tableList = Array.isArray(list) ? list : [];
+  const setTableData = (data: T[]) => {
+    if (Array.isArray(data)) {
+      tableList = data;
+    }
+  }
+  const sortTableData = (config: { sortBy: string; sort: 'asc' | 'desc' | null }) => {
+    const { sortBy, sort } = config || {};
+    if (!sortBy || !sort || !['asc', 'desc'].includes(sort)) {
+      return tableList;
+    }
+    const sortFunction = (data: T) => {
+      const value = Reflect.get(data, sortBy);
+      if (inValidNumber.includes(value)) {
+        return false;
+      }
+      return isFinite(value as number);
+    }
+    const numbericList = tableList.filter(sortFunction);
+    const nonNumbericList = tableList.filter((data) => !sortFunction(data));
+    const sortedList = numbericList.sort((a: T, b: T) => {
+      const aValue = Reflect.get(a, sortBy) as number;
+      const bValue = Reflect.get(b, sortBy) as number;
+      if (sort === 'asc') {
+        return aValue - bValue;
+      }
+      return bValue - aValue;
+    });
+    return [...sortedList, ...nonNumbericList];
+  }
+  return { setTableData, sortTableData }
+}

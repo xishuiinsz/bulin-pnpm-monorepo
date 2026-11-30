@@ -1,0 +1,1 @@
+export const inValidNumber = ['', undefined, null, NaN];
